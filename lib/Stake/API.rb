@@ -3,7 +3,6 @@
 
 module Stake
   class API
-
     BASE_URL = 'https://api2.prd.hellostake.com/api'
 
     class << self
@@ -35,6 +34,5 @@ module Stake
         "#{BASE_URL}/user"
       end
     end # class << self
-
   end
 end

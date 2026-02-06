@@ -10,7 +10,6 @@ require_relative 'Client/NYSE'
 
 module Stake
   class Client
-
     include Client::ASX
     include Client::NYSE
 
@@ -18,8 +17,10 @@ module Stake
       @api_token = api_token
     end
 
+    # shared
+
     def market_status(exchange:)
-      request_string = Object.const_get("Stake::API::#{exchange.to_s.upcase}").market_status_url
+      request_string = api(exchange).market_status_url
       do_request(request_string: request_string)
     end
 
@@ -46,57 +47,70 @@ module Stake
     # orders
 
     def brokerage(exchange:, order_amount:)
-      request_string = Object.const_get("Stake::API::#{exchange.to_s.upcase}").brokerage_url(order_amount: order_amount)
+      request_string = api(exchange).brokerage_url(order_amount: order_amount)
       do_request(request_string: request_string)
     end
 
     def cancel_order(exchange:, order_id:)
-      request_string = Object.const_get("Stake::API::#{exchange.to_s.upcase}").cancel_order_url(order_id: order_id)
+      request_string = api(exchange).cancel_order_url(order_id: order_id)
       do_request(request_string: request_string)
     end
 
-    # ASX orders and NYSE user endpoints
-
     def orders(exchange:)
-      request_string = Object.const_get("Stake::API::#{exchange.to_s.upcase}").orders_url
+      request_string = api(exchange).orders_url
       do_request(request_string: request_string)
     end
 
     # products
 
     def product_suggestions(exchange:, keyword:)
-      request_string = Object.const_get("Stake::API::#{exchange.to_s.upcase}").product_suggestions_url(keyword:)
+      request_string = api(exchange).product_suggestions_url(keyword:)
       do_request(request_string: request_string)
     end
 
     def symbol(exchange:, symbol:)
-      request_string = Object.const_get("Stake::API::#{exchange.to_s.upcase}").symbol_url(symbol:)
+      request_string = api(exchange).symbol_url(symbol:)
       do_request(request_string: request_string)
+    end
+
+    # transactions
+
+    def transactions(exchange:, paginate: false)
+      request_string = api(exchange).transactions_url
+      if paginate
+        do_paginated_request(request_string: request_string)
+      else
+        do_request(request_string: request_string)
+      end
     end
 
     # watchlist
 
     def create_watchlist(exchange:)
-      request_string = Object.const_get("Stake::API::#{exchange.to_s.upcase}").create_watchlist_url
+      request_string = api(exchange).create_watchlist_url
       do_request(request_string: request_string)
     end
 
     def get_watchlist(exchange:, watchlist_id:)
-      request_string = Object.const_get("Stake::API::#{exchange.to_s.upcase}").get_watchlist_url(watchlist_id: watchlist_id)
+      request_string = api(exchange).get_watchlist_url(watchlist_id: watchlist_id)
       do_request(request_string: request_string)
     end
 
     def update_watchlist(exchange:, watchlist_id:)
-      request_string = Object.const_get("Stake::API::#{exchange.to_s.upcase}").update_watchlist_url(watchlist_id: watchlist_id)
+      request_string = api(exchange).update_watchlist_url(watchlist_id: watchlist_id)
       do_request(request_string: request_string)
     end
 
     def watchlists(exchange:)
-      request_string = Object.const_get("Stake::API::#{exchange.to_s.upcase}").watchlists_url
+      request_string = api(exchange).watchlists_url
       do_request(request_string: request_string)
     end
 
     private
+
+    def api(exchange)
+      Object.const_get("Stake::API::#{exchange.to_s.upcase}")
+    end
 
     def do_request(request_string:, args: {})
       headers = {
