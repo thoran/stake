@@ -4,7 +4,7 @@
 module Stake
   class API
 
-    BASE_URL = 'https://global-prd-api.hellostake.com/api'
+    BASE_URL = 'https://api2.prd.hellostake.com/api'
 
     class << self
       def brokerage_url(order_amount:)

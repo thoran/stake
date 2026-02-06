@@ -4,7 +4,6 @@
 module Stake
   class API
     class ASX < API
-
       BASE_ASX_URL = "#{BASE_URL}/asx"
       BASE_ASX_ORDERS_URL = "#{BASE_ASX_URL}/orders"
       BASE_ASX_PRODUCTS_URL = "#{BASE_ASX_URL}/products"
@@ -35,7 +34,7 @@ module Stake
         end
 
         def trade_activity_url
-          "#{BASE_ASX_ORDERS_URL}/orders/tradeActivity"
+          "#{BASE_ASX_ORDERS_URL}/tradeActivity"
         end
 
         # BASE_ASX_PRODUCTS_URL
@@ -51,7 +50,7 @@ module Stake
         # BASE_ASX_USER_ACCOUNTS_URL
 
         def transactions_url
-          "#{BASE_ASX_USER_ACCOUNTS_URL}/transactions"
+          "#{BASE_ASX_URL}/transactions"
         end
 
         # BASE_ASX_WATCHLIST_URL
@@ -72,7 +71,6 @@ module Stake
           BASE_ASX_WATCHLIST_URL + 's'
         end
       end # class << self
-
     end
   end
 end

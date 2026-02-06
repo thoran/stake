@@ -99,11 +99,27 @@ module Stake
     private
 
     def do_request(request_string:, args: {})
-      api_token = args[:api_token] || @api_token
-      args.merge!(api_token: api_token)
-      response = HTTP.get(request_string, args)
-      p response.body
+      headers = {
+        'Accept' => 'application/json',
+        'Content-Type' => 'application/json',
+        'Stake-Session-Token' => @api_token,
+      }
+      response = HTTP.get(request_string, args, headers)
       JSON.parse(response.body)
+    end
+
+    def do_paginated_request(request_string:, items_key: 'items')
+      all_items = []
+      page = 0
+      loop do
+        args = {page: page}
+        result = do_request(request_string: request_string, args: args)
+        items = result[items_key]
+        all_items.concat(items) if items
+        break unless result['hasNext']
+        page += 1
+      end
+      all_items
     end
   end
 end

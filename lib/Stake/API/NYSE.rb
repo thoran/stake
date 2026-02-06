@@ -4,7 +4,6 @@
 module Stake
   class API
     class NYSE < API
-
       BASE_NYSE_URL = BASE_URL
       BASE_NYSE_ORDERS_URL = "#{BASE_NYSE_URL}/orders"
       BASE_NYSE_PRODUCTS_URL = "#{BASE_NYSE_URL}/products"
@@ -104,7 +103,6 @@ module Stake
           BASE_NYSE_WATCHLIST_URL + 's'
         end
       end # class << self
-
     end
   end
 end

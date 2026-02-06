@@ -56,9 +56,13 @@ module Stake
         do_request(request_string: request_string)
       end
 
-      def transactions(exchange: 'NYSE')
+      def transactions(exchange: 'NYSE', paginate: false)
         request_string = Object.const_get("Stake::API::#{exchange.to_s.upcase}").transactions_url
-        do_request(request_string: request_string)
+        if paginate
+          do_paginated_request(request_string: request_string)
+        else
+          do_request(request_string: request_string)
+        end
       end
     end
   end
