@@ -97,7 +97,7 @@ module Stake
         end
 
         def update_watchlist_url(watchlist_id:)
-          [read_watchlist(watchlist_id: watchlist_id), 'items'].join('/')
+          [get_watchlist_url(watchlist_id: watchlist_id), 'items'].join('/')
         end
 
         def watchlists_url
