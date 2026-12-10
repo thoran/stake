@@ -1,0 +1,144 @@
+#!/usr/bin/env ruby
+# live_check
+
+require 'io/console'
+require_relative '../lib/stake'
+
+CALLS = [
+  [:user, {}],
+  [:cma_get_account_balance, {}],
+  [:asx_instrument_quote_two, {symbol: 'ASX'}],
+  [:asx_instrument_quote_two, {symbol: 'BHP'}],
+  [:asx_instrument_search, {search_key: 'BHP'}],
+  [:asx_instrument_single_quote, {symbol: 'BHP'}],
+  [:asx_instrument_view, {symbol: 'BHP'}],
+  [:asx_orders, {}],
+  [:asx_orders_brokerage, {order_amount: 1000}],
+  [:asx_orders_trade_activity, {size: 5}],
+  [:asx_transactions, {size: 5}],
+  [:fund_details, {}],
+  [:users_accounts_cash_available_for_withdrawal, {}],
+  [:users_accounts_v2_equity_positions, {}],
+  [:users_accounts_v2_orders, {}],
+  [:orders_brokerage, {order_amount: 1000}],
+  [:products_get_product_suggestions, {keyword: 'apple'}],
+  [:products_search_product, {symbol: 'AAPL'}],
+  [:us_pricing_quotes_market_data, {symbols: ['AAPL']}],
+  [:data_calendar_ratings, {tickers: ['AAPL']}],
+  [:users_accounts_transactions, {}],
+  [:users_accounts_account_transactions, {limit: 5}],
+  [:users_accounts_transaction_history, {limit: 5}],
+  [:wallet_rate, {from_currency: 'AUD', to_currency: 'USD', from_amount: 100}],
+  [:utils_market_status, {}]
+]
+
+def usage
+  puts "live_check - Calls each of Stake::Client's endpoints, which change nothing, and reports each one's status and the keys of its answer, never its values."
+  puts
+  puts "Usage: live_check [REFERENCE REFERENCE_TYPE]"
+  puts
+  puts "The session token is read from standard input: piped in, or typed at the prompt, unechoed."
+  puts "Given a transaction's reference and reference type, users_accounts_transaction_details is called with them too."
+  puts
+  puts "Options:"
+  puts "  -h, --help  Show this help"
+end
+
+def help?
+  ARGV.include?('-h') || ARGV.include?('--help')
+end
+
+def validate_args
+  return if [0, 2].include?(ARGV.length)
+  usage
+  exit 1
+end
+
+def typed_token
+  $stderr.print 'Session token: '
+  token = $stdin.noecho(&:gets)
+  $stderr.puts
+  token
+end
+
+def session_token
+  @session_token ||= ($stdin.tty? ? typed_token : $stdin.gets).to_s.strip
+end
+
+def validate_session_token
+  abort 'No session token was given.' if session_token.empty?
+end
+
+def calls
+  @calls ||= (
+    reference, reference_type = ARGV
+    reference ? CALLS + [[:users_accounts_transaction_details, {reference: reference, reference_type: reference_type}]] : CALLS
+  )
+end
+
+def client
+  @client ||= Stake::Client.new(session_token: session_token)
+end
+
+def endpoint_methods
+  [Stake::Client, Stake::Client::ASX, Stake::Client::US].flat_map{|owner| owner.public_instance_methods(false)}.uniq - [:session_token, :session_token=]
+end
+
+def joined(prefix, key)
+  prefix ? "#{prefix}.#{key}" : key.to_s
+end
+
+def key_types(value, prefix = nil, found = Hash.new{|hash, key| hash[key] = []})
+  case value
+  when Hash
+    value.each do |key, child|
+      path = joined(prefix, key)
+      found[path] |= [child.class.name]
+      key_types(child, path, found)
+    end
+  when Array
+    value.each{|child| key_types(child, "#{prefix}[]", found)}
+  end
+  found
+end
+
+def report_answer(name, args, answer)
+  puts "ok    #{name}(#{args.keys.join(', ')}): #{answer.class.name}"
+  key_types(answer).each{|path, types| puts "        #{path}: #{types.join(' | ')}"}
+end
+
+def report_failure(name, args, error)
+  detail = (
+    error.is_a?(Stake::Error) ?
+      "#{error.class} (#{error.code})" :
+      "#{error.class}: #{error.message}"
+  )
+  puts "FAIL  #{name}(#{args.keys.join(', ')}): #{detail}"
+end
+
+def check(name, args)
+  report_answer(name, args, client.public_send(name, **args))
+  true
+rescue StandardError => error
+  report_failure(name, args, error)
+  false
+end
+
+def report_unchecked
+  unchecked = endpoint_methods - calls.collect(&:first)
+  puts "not called: #{unchecked.sort.join(', ')}" unless unchecked.empty?
+end
+
+def main
+  if help?
+    usage
+    exit
+  end
+  validate_args
+  validate_session_token
+  results = calls.collect{|name, args| check(name, args)}
+  report_unchecked
+  exit(results.all? ? 0 : 1)
+end
+
+main

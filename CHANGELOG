@@ -1,0 +1,85 @@
+# stake/CHANGELOG
+
+## 20261210
+
+0.3.0: Stake::Client's methods are now Stake's endpoints, each named for its path.
+
+1. ~ Stake: It's a class, rather than a module.
+2. /lib/Stake.rb/lib/stake.rb/: It's required as stake. Its header holds the name lines alone, and it requires Stake::Client and Stake::Error.
+3. - Stake::API, Stake::API::ASX, Stake::API::NYSE: Each endpoint's path is given by the method asking for it.
+4. /Stake::Client::NYSE/Stake::Client::US/, in /lib/Stake/Client/NYSE.rb/lib/Stake/Client/US.rb/. Stake's US market has NASDAQ's shares as well as the NYSE's, and the API's own paths name it us.
+5. ~ Stake::Client::ASX, Stake::Client::US: Each holds its market's endpoints, a method being named for its path below /api, the ASX's beginning asx_. None takes exchange:.
+6. - Stake::Client#api
+7. ~ Stake::Client.new: /api_token:/session_token:/, with a setter, and a block yielding the client.
+8. + Stake::Client::API_URL, + Stake::Client::US_API_URL: The second is the US quotes' host.
+9. ~ Stake::Client#do_request: The verb, path, args and base URL are given, rather than a URL. A missing session token is named, and args which are nil are left out. 0.2.0 sent every request as a GET.
+10. + Stake::Client#get, + Stake::Client#post
+11. + Stake::Client#handle_response: A response which isn't a success raises the Stake::Error for its status. A success with no body gives nil, and one whose body isn't JSON raises Stake::APIError.
+12. + Stake::Error, + Stake::APIError, + Stake::AuthenticationError, + Stake::InsufficientPermissionError, + Stake::InvalidRequestError, + Stake::RateLimitError: Each carries the response's code, message and body.
+13. /Stake::Client#do_paginated_request/Stake::Client#get_paginated/: + args:, sent with each page. It starts from args' page, or the first.
+14. + Stake::Client#escaped: A value put into a path is escaped, a space being %20.
+15. + Stake::Client#iso8601: A Time or Date in a body is sent in ISO 8601 form.
+16. - Stake::Client#create_session: Stake::Client is given a session token, how it's got being the caller's business, so it doesn't log in.
+17. - Stake::Client#cancel_order, Stake::Client::NYSE#quick_buy, Stake::Client::NYSE#sell_orders: Each changes the account, so as every call kept can be confirmed without changing anything.
+18. - Stake::Client#create_watchlist, Stake::Client#get_watchlist, Stake::Client#update_watchlist, Stake::Client#watchlists: The watchlists go together, creating and updating one changing the account.
+19. /Stake::Client#get_account_balance/Stake::Client#cma_get_account_balance/
+20. /Stake::Client#fund_details/Stake::Client::US#fund_details/
+21. /Stake::Client#market_status(exchange:)/Stake::Client::ASX#asx_instrument_quote_two(symbol:), Stake::Client::US#utils_market_status/: Given the symbol ASX, ASX Limited's, the quote's marketStatus is the ASX's.
+22. /Stake::Client#brokerage(exchange:)/Stake::Client::ASX#asx_orders_brokerage, Stake::Client::US#orders_brokerage/
+23. /Stake::Client#orders(exchange:)/Stake::Client::ASX#asx_orders, Stake::Client::US#users_accounts_v2_orders/
+24. /Stake::Client#product_suggestions(exchange:)/Stake::Client::ASX#asx_instrument_search(search_key:), Stake::Client::US#products_get_product_suggestions(keyword:)/: The ASX's path is under /asx/instrument, not /asx/products/instrument.
+25. /Stake::Client#symbol(exchange:)/Stake::Client::ASX#asx_instrument_single_quote, Stake::Client::US#products_search_product/: The ASX's path is under /asx/instrument, and the US's takes page: and max:, rather than asking for 1 of each.
+26. /Stake::Client#transactions(exchange:)/Stake::Client::ASX#asx_transactions, Stake::Client::US#users_accounts_transactions/: The ASX's takes status:, action:, sort:, size: and page:.
+27. /Stake::Client::ASX#instrument_from_symbol/Stake::Client::ASX#asx_instrument_view/: It's a POST, its path under /asx.
+28. /Stake::Client::ASX#trade_activity/Stake::Client::ASX#asx_orders_trade_activity/: + sort:, + size:, + page:.
+29. /Stake::Client::NYSE#quotes/Stake::Client::US#us_pricing_quotes_market_data/: It's a POST of the symbols to US_API_URL's /pricing/quotes/marketData.
+30. /Stake::Client::NYSE#rate/Stake::Client::US#wallet_rate/: + from_currency:, + to_currency:, + from_amount:. It's a POST.
+31. /Stake::Client::NYSE#ratings(symbols:, limit:)/Stake::Client::US#data_calendar_ratings(tickers:, page_size:)/
+32. /Stake::Client::NYSE#account_transactions/Stake::Client::US#users_accounts_account_transactions/: + from:, + to:, + limit:, + offset:, + direction:. It's a POST.
+33. /Stake::Client::NYSE#transaction_history/Stake::Client::US#users_accounts_transaction_history/: + from:, + to:, + limit:, + offset:, + direction:. It's a POST.
+34. /Stake::Client::NYSE#transaction_details/Stake::Client::US#users_accounts_transaction_details/
+35. /Stake::Client::NYSE#cash_available/Stake::Client::US#users_accounts_cash_available_for_withdrawal/
+36. /Stake::Client::NYSE#equity_positions/Stake::Client::US#users_accounts_v2_equity_positions/
+37. + Gemfile: It requires http.rb ~> 1.8, under which an array among a GET's args repeats its key, and the gems the tests use.
+38. + Rakefile
+39. + test/helper.rb: Requests are stubbed with WebMock, its http_rb adapter, which is for the http gem, being kept from loading.
+40. + test/Stake/Client_test.rb
+41. + script/live_check: Each endpoint is called with a session token read from standard input, and its status and the keys of its answer reported, never its values. The tests' answers being made up, it's what confirms a path against Stake.
+42. + CHANGELOG
+
+
+## 20261127
+
+0.2.1: update_watchlist() asks for the watchlist's items URL, rather than raising NoMethodError.
+
+1. ~ Stake::API::ASX.update_watchlist_url, Stake::API::NYSE.update_watchlist_url: Use get_watchlist_url, there being no read_watchlist.
+
+
+## 20260207
+
+0.2.0: Client::ASX#transactions, Client::NYSE#transactions --> Client#transactions(exchange:)
+
+1. + Stake::Client#transactions(exchange:, paginate:)
+2. - Stake::Client::ASX#transactions, Stake::Client::NYSE#transactions
+3. + Stake::Client#api: The exchange's API class, which each method asks for its URL.
+
+
+## 20260206
+
+0.1.0: The session token is sent in a header rather than the URL, and results can be paginated.
+
+1. ~ Stake::API::BASE_URL: The host is api2.prd.hellostake.com.
+2. ~ Stake::API::ASX.trade_activity_url: - The orders path repeated.
+3. ~ Stake::API::ASX.transactions_url: The path is under BASE_ASX_URL.
+4. ~ Stake::Client#do_request: Sends the token in a Stake-Session-Token header, with Accept and Content-Type headers for JSON, rather than as an api_token argument; and doesn't print the body.
+5. + Stake::Client#do_paginated_request: Asks for each page until there's no next, and returns the items of all of them.
+6. ~ Stake::Client::ASX#trade_activity, #transactions, Stake::Client::NYSE#transactions: + paginate:
+
+
+## 20231226, 30
+
+0.0.0: + Stake::Client and Stake::API, for Stake's ASX and NYSE endpoints.
+
+1. + lib/Stake.rb
+2. + Stake::API, Stake::API::ASX, Stake::API::NYSE: The endpoints' URLs.
+3. + Stake::Client, Stake::Client::ASX, Stake::Client::NYSE: Ask for an endpoint with the session token, and return the response's JSON, parsed.
