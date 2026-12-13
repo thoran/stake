@@ -1,5 +1,12 @@
 # stake/CHANGELOG
 
+## 20261213
+
+0.3.1: + PROPOSED.md, for what is undecided, beginning with whether market status gets a value object.
+
+1. + PROPOSED.md
+
+
 ## 20261210
 
 0.3.0: Stake::Client's methods are now Stake's endpoints, each named for its path.
