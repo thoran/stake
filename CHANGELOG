@@ -1,6 +1,17 @@
 # stake/CHANGELOG
 
-## 20261213
+## 20261214
+
+0.4.0: Package as a gem.
+
+1. + stake.gemspec, stake.rb.gemspec
+2. + lib/Stake/VERSION.rb
+3. ~ lib/stake.rb: + require_relative './Stake/VERSION'
+4. ~ Gemfile: Use gemspec.
+5. + LICENSE
+6. + README.md
+7. + test/gemspec_test.rb: Ensure stake.gemspec is valid, and that stake.rb.gemspec is otherwise the same.
+8. + test/Stake/VERSION_test.rb
 
 0.3.1: + PROPOSED.md, for what is undecided, beginning with whether market status gets a value object.
 
