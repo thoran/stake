@@ -73,13 +73,13 @@ Arguments take the API's own parameter names, in snake case.
 
 ```ruby
   client.user
-  client.cma_get_account_balance
 ```
 
 
 ### The ASX API
 
 ```ruby
+  client.asx_cash
   client.asx_instrument_search(search_key: 'BHP')
   client.asx_instrument_single_quote(symbol: 'BHP')
   client.asx_instrument_quote_two(symbol: 'BHP')
@@ -94,7 +94,7 @@ Arguments take the API's own parameter names, in snake case.
 ### The US API
 
 ```ruby
-  client.fund_details
+  client.users_accounts_cash
   client.users_accounts_cash_available_for_withdrawal
   client.users_accounts_v2_equity_positions
   client.users_accounts_v2_orders
@@ -105,9 +105,8 @@ Arguments take the API's own parameter names, in snake case.
   client.data_calendar_ratings(tickers: ['AAPL', 'MSFT'], page_size: 10)
   client.users_accounts_transactions
   client.users_accounts_account_transactions(from: Time.now - 86400 * 30, to: Time.now)
-  client.users_accounts_transaction_history(limit: 20)
+  client.users_accounts_transaction_history(from: Time.now - 86400 * 30, to: Time.now, limit: 20)
   client.users_accounts_transaction_details(reference: reference, reference_type: reference_type)
-  client.wallet_rate(from_currency: 'AUD', to_currency: 'USD', from_amount: 1000)
   client.utils_market_status
 ```
 

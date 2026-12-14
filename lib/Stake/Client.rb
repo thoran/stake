@@ -27,11 +27,6 @@ class Stake
       handle_response(response)
     end
 
-    def cma_get_account_balance
-      response = get(path: '/cma/getAccountBalance')
-      handle_response(response)
-    end
-
     attr_accessor :session_token
 
     private

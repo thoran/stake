@@ -4,6 +4,13 @@
 class Stake
   class Client
     module ASX
+      # Cash
+
+      def asx_cash
+        response = get(path: '/asx/cash')
+        handle_response(response)
+      end
+
       # Instrument
 
       def asx_instrument_quote_two(symbol:)

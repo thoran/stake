@@ -4,10 +4,10 @@
 class Stake
   class Client
     module US
-      # Fund
+      # Cash
 
-      def fund_details
-        response = get(path: '/fund/details')
+      def users_accounts_cash
+        response = get(path: '/users/accounts/cash')
         handle_response(response)
       end
 
@@ -55,7 +55,7 @@ class Stake
       end
 
       # The tickers go as one value, separated by commas. Where there are none, the API answers {"message" => "No data returned"}.
-      def data_calendar_ratings(tickers:, page_size: nil)
+      def data_calendar_ratings(tickers:, page_size:)
         response = get(path: '/data/calendar/ratings', args: {tickers: Array(tickers).join(','), pageSize: page_size})
         handle_response(response)
       end
@@ -67,7 +67,7 @@ class Stake
         handle_response(response)
       end
 
-      def users_accounts_account_transactions(from: nil, to: nil, limit: nil, offset: nil, direction: nil)
+      def users_accounts_account_transactions(from:, to:, limit: nil, offset: nil, direction: nil)
         response = post(
           path: '/users/accounts/accountTransactions',
           args: {from: iso8601(from), to: iso8601(to), limit: limit, offset: offset, direction: direction}
@@ -76,7 +76,7 @@ class Stake
       end
 
       # Money in and out.
-      def users_accounts_transaction_history(from: nil, to: nil, limit: nil, offset: nil, direction: nil)
+      def users_accounts_transaction_history(from:, to:, limit: nil, offset: nil, direction: nil)
         response = post(
           path: '/users/accounts/transactionHistory',
           args: {from: iso8601(from), to: iso8601(to), limit: limit, offset: offset, direction: direction}
@@ -86,14 +86,6 @@ class Stake
 
       def users_accounts_transaction_details(reference:, reference_type:)
         response = get(path: '/users/accounts/transactionDetails', args: {reference: reference, referenceType: reference_type})
-        handle_response(response)
-      end
-
-      # Wallet
-
-      # A quote of the rate, converting nothing.
-      def wallet_rate(from_currency:, to_currency:, from_amount:)
-        response = post(path: '/wallet/rate', args: {fromCurrency: from_currency, toCurrency: to_currency, fromAmount: from_amount})
         handle_response(response)
       end
 

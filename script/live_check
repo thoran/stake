@@ -6,7 +6,7 @@ require_relative '../lib/stake'
 
 CALLS = [
   [:user, {}],
-  [:cma_get_account_balance, {}],
+  [:asx_cash, {}],
   [:asx_instrument_quote_two, {symbol: 'ASX'}],
   [:asx_instrument_quote_two, {symbol: 'BHP'}],
   [:asx_instrument_search, {search_key: 'BHP'}],
@@ -16,7 +16,7 @@ CALLS = [
   [:asx_orders_brokerage, {order_amount: 1000}],
   [:asx_orders_trade_activity, {size: 5}],
   [:asx_transactions, {size: 5}],
-  [:fund_details, {}],
+  [:users_accounts_cash, {}],
   [:users_accounts_cash_available_for_withdrawal, {}],
   [:users_accounts_v2_equity_positions, {}],
   [:users_accounts_v2_orders, {}],
@@ -24,21 +24,20 @@ CALLS = [
   [:products_get_product_suggestions, {keyword: 'apple'}],
   [:products_search_product, {symbol: 'AAPL'}],
   [:us_pricing_quotes_market_data, {symbols: ['AAPL']}],
-  [:data_calendar_ratings, {tickers: ['AAPL']}],
+  [:data_calendar_ratings, {tickers: ['AAPL'], page_size: 5}],
   [:users_accounts_transactions, {}],
-  [:users_accounts_account_transactions, {limit: 5}],
-  [:users_accounts_transaction_history, {limit: 5}],
-  [:wallet_rate, {from_currency: 'AUD', to_currency: 'USD', from_amount: 100}],
+  [:users_accounts_account_transactions, {from: Time.now - 86400 * 30, to: Time.now, limit: 5}],
+  [:users_accounts_transaction_history, {from: Time.now - 86400 * 30, to: Time.now, limit: 5}],
   [:utils_market_status, {}]
 ]
 
 def usage
   puts "live_check - Calls each of Stake::Client's endpoints, which change nothing, and reports each one's status and the keys of its answer, never its values."
   puts
-  puts "Usage: live_check [REFERENCE REFERENCE_TYPE]"
+  puts "Usage: live_check"
   puts
   puts "The session token is read from standard input: piped in, or typed at the prompt, unechoed."
-  puts "Given a transaction's reference and reference type, users_accounts_transaction_details is called with them too."
+  puts "users_accounts_transaction_details is called with the first transaction in the history which has a reference."
   puts
   puts "Options:"
   puts "  -h, --help  Show this help"
@@ -49,7 +48,7 @@ def help?
 end
 
 def validate_args
-  return if [0, 2].include?(ARGV.length)
+  return if ARGV.empty?
   usage
   exit 1
 end
@@ -69,10 +68,21 @@ def validate_session_token
   abort 'No session token was given.' if session_token.empty?
 end
 
+def referenced_transaction
+  @referenced_transaction ||= (
+    history = client.users_accounts_transaction_history(from: Time.now - 86400 * 365 * 10, to: Time.now, limit: 1000)
+    history.find{|transaction| transaction['reference']}
+  )
+rescue StandardError
+  nil
+end
+
 def calls
   @calls ||= (
-    reference, reference_type = ARGV
-    reference ? CALLS + [[:users_accounts_transaction_details, {reference: reference, reference_type: reference_type}]] : CALLS
+    transaction = referenced_transaction
+    transaction ?
+      CALLS + [[:users_accounts_transaction_details, {reference: transaction['reference'], reference_type: transaction['referenceType']}]] :
+      CALLS
   )
 end
 
@@ -127,6 +137,7 @@ end
 def report_unchecked
   unchecked = endpoint_methods - calls.collect(&:first)
   puts "not called: #{unchecked.sort.join(', ')}" unless unchecked.empty?
+  puts "users_accounts_transaction_details wants a transaction with a reference, and the transaction history gave none." if unchecked.include?(:users_accounts_transaction_details)
 end
 
 def main

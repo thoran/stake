@@ -95,15 +95,15 @@ describe Stake::Client do
     end
   end
 
-  describe "#cma_get_account_balance" do
-    it "GETs /api/cma/getAccountBalance" do
-      stub_request(:get, url('/cma/getAccountBalance')).to_return(body: JSON.dump({'balance' => 100.5}))
-      _(client.cma_get_account_balance).must_equal({'balance' => 100.5})
-      assert_requested(:get, url('/cma/getAccountBalance'))
-    end
-  end
-
   describe "Client::ASX" do
+    describe "#asx_cash" do
+      it "GETs /api/asx/cash" do
+        stub_request(:get, url('/asx/cash')).to_return(body: JSON.dump({'settledCash' => 100.5}))
+        _(client.asx_cash).must_equal({'settledCash' => 100.5})
+        assert_requested(:get, url('/asx/cash'))
+      end
+    end
+
     describe "#asx_instrument_quote_two" do
       it "GETs /api/asx/instrument/quoteTwo/{symbol}" do
         stub_request(:get, url('/asx/instrument/quoteTwo/ASX')).to_return(body: JSON.dump([{'marketStatus' => 'CLOSED'}]))
@@ -245,20 +245,26 @@ describe Stake::Client do
         assert_requested(:post, account_transactions_url, body: JSON.dump({'from' => '2026-01-02', 'to' => '2026-03-04T05:06:07Z', 'limit' => 10, 'direction' => 'prev'}))
       end
 
-      it "sends a String as it is, and an empty body where nothing is given" do
+      it "sends a String as it is" do
         stub_request(:post, account_transactions_url).to_return(body: '[]')
-        client.users_accounts_account_transactions(from: '2026-01-02T00:00:00.000Z')
-        client.users_accounts_account_transactions
-        assert_requested(:post, account_transactions_url, body: JSON.dump({'from' => '2026-01-02T00:00:00.000Z'}))
-        assert_requested(:post, account_transactions_url, body: '{}')
+        client.users_accounts_account_transactions(from: '2026-01-02T00:00:00.000Z', to: '2026-03-04T00:00:00.000Z')
+        assert_requested(:post, account_transactions_url, body: JSON.dump({'from' => '2026-01-02T00:00:00.000Z', 'to' => '2026-03-04T00:00:00.000Z'}))
+      end
+
+      it "requires from: and to:" do
+        _{client.users_accounts_account_transactions(limit: 5)}.must_raise(ArgumentError)
       end
     end
 
     describe "#users_accounts_transaction_history" do
       it "POSTs to /api/users/accounts/transactionHistory as account transactions are" do
         stub_request(:post, url('/users/accounts/transactionHistory')).to_return(body: '[]')
-        client.users_accounts_transaction_history(to: Date.new(2026, 3, 4), offset: 20)
-        assert_requested(:post, url('/users/accounts/transactionHistory'), body: JSON.dump({'to' => '2026-03-04', 'offset' => 20}))
+        client.users_accounts_transaction_history(from: Date.new(2026, 1, 2), to: Date.new(2026, 3, 4), offset: 20)
+        assert_requested(:post, url('/users/accounts/transactionHistory'), body: JSON.dump({'from' => '2026-01-02', 'to' => '2026-03-04', 'offset' => 20}))
+      end
+
+      it "requires from: and to:" do
+        _{client.users_accounts_transaction_history(limit: 5)}.must_raise(ArgumentError)
       end
     end
 
@@ -278,11 +284,11 @@ describe Stake::Client do
       end
     end
 
-    describe "#fund_details" do
-      it "GETs /api/fund/details" do
-        stub_request(:get, url('/fund/details')).to_return(body: JSON.dump({'fundsInFlight' => []}))
-        _(client.fund_details).must_equal({'fundsInFlight' => []})
-        assert_requested(:get, url('/fund/details'))
+    describe "#users_accounts_cash" do
+      it "GETs /api/users/accounts/cash" do
+        stub_request(:get, url('/users/accounts/cash')).to_return(body: JSON.dump({'cashBalance' => 100.5}))
+        _(client.users_accounts_cash).must_equal({'cashBalance' => 100.5})
+        assert_requested(:get, url('/users/accounts/cash'))
       end
     end
 
@@ -327,18 +333,14 @@ describe Stake::Client do
         assert_requested(:get, url('/data/calendar/ratings') + '?tickers=ABC%2CDEF&pageSize=4')
       end
 
-      it "sends a String of tickers as it is, and no pageSize unless given" do
-        stub_request(:get, url('/data/calendar/ratings') + '?tickers=ABC%2CDEF').to_return(body: JSON.dump({'message' => 'No data returned'}))
-        _(client.data_calendar_ratings(tickers: 'ABC,DEF')).must_equal({'message' => 'No data returned'})
-        assert_requested(:get, url('/data/calendar/ratings') + '?tickers=ABC%2CDEF')
+      it "sends a String of tickers as it is" do
+        stub_request(:get, url('/data/calendar/ratings') + '?tickers=ABC%2CDEF&pageSize=4').to_return(body: JSON.dump({'message' => 'No data returned'}))
+        _(client.data_calendar_ratings(tickers: 'ABC,DEF', page_size: 4)).must_equal({'message' => 'No data returned'})
+        assert_requested(:get, url('/data/calendar/ratings') + '?tickers=ABC%2CDEF&pageSize=4')
       end
-    end
 
-    describe "#wallet_rate" do
-      it "POSTs the currencies and amount to /api/wallet/rate in camelCase" do
-        stub_request(:post, url('/wallet/rate')).to_return(body: JSON.dump({'rate' => 0.65}))
-        _(client.wallet_rate(from_currency: 'AUD', to_currency: 'USD', from_amount: 100)).must_equal({'rate' => 0.65})
-        assert_requested(:post, url('/wallet/rate'), body: JSON.dump({'fromCurrency' => 'AUD', 'toCurrency' => 'USD', 'fromAmount' => 100}))
+      it "requires page_size:" do
+        _{client.data_calendar_ratings(tickers: 'ABC')}.must_raise(ArgumentError)
       end
     end
   end

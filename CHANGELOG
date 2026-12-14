@@ -2,6 +2,17 @@
 
 ## 20261214
 
+0.4.1: Fix the failing calls.
+
+1. ~ Client::US#data_calendar_ratings: page_size: is required, Stake answering 400 without pageSize.
+2. ~ Client::US#users_accounts_account_transactions, #users_accounts_transaction_history: from: and to: are required, Stake answering 500 without them.
+3. - Client#cma_get_account_balance, Client::US#fund_details, Client::US#wallet_rate: Stake answers 404 to each.
+4. + Client::ASX#asx_cash, Client::US#users_accounts_cash: The cash balances, in place of cma_get_account_balance and fund_details.
+5. ~ test/Stake/Client_test.rb: + tests that the arguments are required, + tests of asx_cash and users_accounts_cash, - the tests of the calls removed.
+6. ~ script/live_check: The calls give the required arguments, and the cash calls replace those removed. users_accounts_transaction_details is called with a reference found in the transaction history, rather than one given on the command line.
+7. ~ README.md: The examples follow.
+8. ~ lib/Stake/VERSION.rb: /0.4.0/0.4.1/
+
 0.4.0: Package as a gem.
 
 1. + stake.gemspec, stake.rb.gemspec
