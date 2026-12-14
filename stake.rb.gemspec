@@ -39,6 +39,7 @@ Gem::Specification.new do |spec|
   ].flatten
 
   spec.dependencies = [
+    ['bigdecimal', '>= 3.1'],
     ['http.rb', '~> 1.8'],
   ]
 

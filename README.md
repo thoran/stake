@@ -136,6 +136,32 @@ A response which isn't a success raises a `Stake::Error`, carrying its `code`, `
 - anything else: `Stake::APIError`, which is also raised when a success's body isn't JSON.
 
 
+### Value objects
+
+`Stake::ASX` holds an object for each response, whose attributes are named for the response's keys, in snake case. Each loads itself, given a client or a session token:
+
+```ruby
+  Stake::ASX::Quote.find(session_token: session_token, symbol: 'BHP')
+  Stake::ASX::Quote.all(client: client, symbols: ['BHP', 'CBA'])
+  Stake::ASX::Cash.find(client: client)
+  Stake::ASX::Order.all(client: client)
+  Stake::ASX::Trade.all(client: client, sort: 'completedTimestamp,desc')
+  Stake::ASX::Transaction.all(client: client, action: 'DEPOSIT')
+```
+
+Each has every key its response is known to send, as `Stake::ASX::Quote#points_change` and `Stake::ASX::Order#units_remaining`. Prices and amounts are `BigDecimal`, counts `Integer`, and times `Time`, whichever form Stake sends them in. A Hash within a response is an object of its own, as a transaction's `metadata` is. Anything else is as sent, such as a side of `'BUY'` or a status of `'ACTIVE'`.
+
+Each keeps its response as `raw`, with every key, known here or not.
+
+`Stake::ASX::Trade.all` and `Stake::ASX::Transaction.all` ask for every page, taking the call's other arguments.
+
+`.from` makes one from a response already to hand:
+
+```ruby
+  Stake::ASX::Quote.from(client.asx_instrument_single_quote(symbol: 'BHP'))
+```
+
+
 ## Contributing
 
 1. Fork it: https://github.com/thoran/stake/fork

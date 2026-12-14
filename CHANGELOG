@@ -1,5 +1,20 @@
 # stake/CHANGELOG
 
+## 20261215
+
+0.5.0: Value objects for the ASX's responses, in its own terms.
+
+1. + Stake::ASX: + Quote, Cash, Order, Trade, Transaction, Transaction::Metadata. Each attribute is named for its key in the ASX's response, in snake case. Trade.all and Transaction.all take their calls' arguments.
+2. + Stake::ResponseObject: Each attribute is read from its name in camel case, and converted to BigDecimal, Integer, Time, or the nested object given. raw keeps the response, with every key.
+3. + Stake::ValueObject: Attributes, with a reader for each.
+4. ~ lib/stake.rb: + require_relative for each.
+5. ~ stake.gemspec, stake.rb.gemspec: + bigdecimal, which isn't a default gem from Ruby 3.4.
+6. ~ test/gemspec_test.rb: The runtime dependencies include bigdecimal.
+7. ~ test/Stake/: + ValueObject_test.rb, ResponseObject_test.rb
+8. + test/Stake/ASX/: A test for each object which loads itself.
+9. ~ README.md: + Value objects.
+10. ~ lib/Stake/VERSION.rb: /0.4.1/0.5.0/
+
 ## 20261214
 
 0.4.1: Fix the failing calls.

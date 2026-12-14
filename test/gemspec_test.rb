@@ -18,7 +18,7 @@ describe 'stake.gemspec' do
   end
 
   it "declares its runtime dependencies" do
-    _(spec.runtime_dependencies.map(&:name).sort).must_equal(%w{http.rb})
+    _(spec.runtime_dependencies.map(&:name).sort).must_equal(%w{bigdecimal http.rb})
   end
 
   it "ships itself" do
