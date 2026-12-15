@@ -6,6 +6,7 @@ describe Stake::ResponseObject do
   def thing_class
     Class.new(Stake::ResponseObject) do
       attribute :instrument_code
+      attribute :order_id, key: 'orderID'
       attribute :price, :decimal
       attribute :units, :integer
       attribute :placed_at, :time
@@ -15,6 +16,10 @@ describe Stake::ResponseObject do
   describe ".from" do
     it "reads each attribute from its name in camel case" do
       _(thing_class.from({'instrumentCode' => 'ABC'}).instrument_code).must_equal('ABC')
+    end
+
+    it "reads an attribute from the key given" do
+      _(thing_class.from({'orderID' => 'order-1'}).order_id).must_equal('order-1')
     end
 
     it "leaves an attribute nil, where its key isn't sent" do
@@ -38,13 +43,15 @@ describe Stake::ResponseObject do
     def whole_class(part_class)
       Class.new(Stake::ResponseObject) do
         attribute :part, part_class
+        attribute :parts, part_class
       end
     end
 
-    it "is made from a Hash, as the class given" do
-      whole = whole_class(part_class).from({'part' => {'name' => 'A'}})
+    it "is made from a Hash, or from each Hash in an Array, as the class given" do
+      whole = whole_class(part_class).from({'part' => {'name' => 'A'}, 'parts' => [{'name' => 'B'}, {'name' => 'C'}]})
       _(whole.part.name).must_equal('A')
       _(whole.part.raw).must_equal({'name' => 'A'})
+      _(whole.parts.collect(&:name)).must_equal(['B', 'C'])
     end
   end
 

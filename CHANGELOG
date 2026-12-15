@@ -2,6 +2,19 @@
 
 ## 20261215
 
+0.6.0: Value objects for the US's responses, in its own terms.
+
+1. + Stake::US: + Quote, MarketStatus, MarketStatus::Response, MarketStatus::Response::Status, Cash, EquityPositions, Position, Transaction. Each attribute is named for its key in the US's response, in snake case. Transaction.all takes its call's arguments.
+2. ~ Stake::ResponseObject.attribute: + key:, for a key other than the attribute's name in camel case.
+3. ~ Stake::ResponseObject: + include Validations, nested. A nested object is made from each element of an Array, as well as from a Hash.
+4. + Stake::Validations: validate_args, taken out of Stake::Client, so as the loaders share it.
+5. ~ Stake::Client: + include Validations, - validate_args.
+6. ~ lib/stake.rb: + require_relative for each.
+7. ~ test/Stake/ResponseObject_test.rb: + tests for the key given and for an Array of nested objects.
+8. + test/Stake/US/: A test for each object which loads itself.
+9. ~ README.md: Value objects: + Stake::US.
+10. ~ lib/Stake/VERSION.rb: /0.5.0/0.6.0/
+
 0.5.0: Value objects for the ASX's responses, in its own terms.
 
 1. + Stake::ASX: + Quote, Cash, Order, Trade, Transaction, Transaction::Metadata. Each attribute is named for its key in the ASX's response, in snake case. Trade.all and Transaction.all take their calls' arguments.
