@@ -12,20 +12,20 @@ class Stake
         end
       end
 
-      attribute :settled_cash, :decimal
-      attribute :posted_balance, :decimal
-      attribute :trade_settlement, :decimal
-      attribute :buying_power, :decimal
-      attribute :pending_buys, :decimal
-      attribute :pending_bids, :decimal
-      attribute :settlement_hold, :decimal
-      attribute :pending_withdrawals, :decimal
-      attribute :cash_available_for_withdrawal, :decimal
-      attribute :cash_available_for_withdrawal_raw, :decimal
-      attribute :cash_available_for_transfer, :decimal
-      attribute :cash_available_for_withdrawal_hold, :decimal
-      attribute :clearing_cash, :decimal
-      attribute :cash_available_for_express_withdrawal, :decimal
+      field :settled_cash, :decimal
+      field :posted_balance, :decimal
+      field :trade_settlement, :decimal
+      field :buying_power, :decimal
+      field :pending_buys, :decimal
+      field :pending_bids, :decimal
+      field :settlement_hold, :decimal
+      field :pending_withdrawals, :decimal
+      field :cash_available_for_withdrawal, :decimal
+      field :cash_available_for_withdrawal_raw, :decimal
+      field :cash_available_for_transfer, :decimal
+      field :cash_available_for_withdrawal_hold, :decimal
+      field :clearing_cash, :decimal
+      field :cash_available_for_express_withdrawal, :decimal
     end
   end
 end

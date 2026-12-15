@@ -5,10 +5,11 @@ require_relative '../helper'
 describe Stake::ResponseObject do
   def thing_class
     Class.new(Stake::ResponseObject) do
-      attribute :instrument_code
-      attribute :price, :decimal
-      attribute :units, :integer
-      attribute :placed_at, :time
+      field :instrument_code
+      field :order_id, key: 'orderID'
+      field :price, :decimal
+      field :units, :integer
+      field :placed_at, :time
     end
   end
 
@@ -17,8 +18,19 @@ describe Stake::ResponseObject do
       _(thing_class.from({'instrumentCode' => 'ABC'}).instrument_code).must_equal('ABC')
     end
 
+    it "reads an attribute from the key given" do
+      _(thing_class.from({'orderID' => 'order-1'}).order_id).must_equal('order-1')
+    end
+
     it "leaves an attribute nil, where its key isn't sent" do
       _(thing_class.from({}).instrument_code).must_be_nil
+    end
+  end
+
+  describe ".new" do
+    it "names the attributes it doesn't have" do
+      error = _{thing_class.new(colour: 'red', size: 1)}.must_raise(ArgumentError)
+      _(error.message).must_match(/has no colour, size\.\z/)
     end
   end
 
@@ -31,20 +43,33 @@ describe Stake::ResponseObject do
   describe "a nested object" do
     def part_class
       Class.new(Stake::ResponseObject) do
-        attribute :name
+        field :name
       end
     end
 
     def whole_class(part_class)
       Class.new(Stake::ResponseObject) do
-        attribute :part, part_class
+        field :part, part_class
+        field :parts, part_class
       end
     end
 
-    it "is made from a Hash, as the class given" do
-      whole = whole_class(part_class).from({'part' => {'name' => 'A'}})
+    it "is made from a Hash, or from each Hash in an Array, as the class given" do
+      whole = whole_class(part_class).from({'part' => {'name' => 'A'}, 'parts' => [{'name' => 'B'}, {'name' => 'C'}]})
       _(whole.part.name).must_equal('A')
       _(whole.part.raw).must_equal({'name' => 'A'})
+      _(whole.parts.collect(&:name)).must_equal(['B', 'C'])
+    end
+
+    it "is of a class made from the block given, and named for the field" do
+      whole_class = Class.new(Stake::ResponseObject) do
+        field :spare_part do
+          field :name
+        end
+      end
+      whole = whole_class.from({'sparePart' => {'name' => 'A'}})
+      _(whole.spare_part).must_be_instance_of(whole_class::SparePart)
+      _(whole.spare_part.name).must_equal('A')
     end
   end
 

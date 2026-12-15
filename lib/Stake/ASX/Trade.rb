@@ -12,30 +12,30 @@ class Stake
         end
       end
 
-      attribute :broker_order_id
-      attribute :instrument_code
-      attribute :type
-      attribute :side
-      attribute :limit_price, :decimal
-      attribute :average_price, :decimal
-      attribute :trigger_price, :decimal
-      attribute :completed_timestamp, :time
-      attribute :placed_timestamp, :time
-      attribute :order_status
-      attribute :order_completion_type
-      attribute :consideration, :decimal
-      attribute :effective_price, :decimal
-      attribute :units, :integer
-      attribute :user_brokerage_fees, :decimal
-      attribute :execution_date
-      attribute :execution_date_time, :time
-      attribute :contract_note_received
-      attribute :contract_note_number
-      attribute :contract_note_numbers
-      attribute :ipo_placement_type
-      attribute :run_id
-      attribute :plan_id
-      attribute :origin
+      field :broker_order_id
+      field :instrument_code
+      field :type
+      field :side
+      field :limit_price, :decimal
+      field :average_price, :decimal
+      field :trigger_price, :decimal
+      field :completed_timestamp, :time
+      field :placed_timestamp, :time
+      field :order_status
+      field :order_completion_type
+      field :consideration, :decimal
+      field :effective_price, :decimal
+      field :units, :integer
+      field :user_brokerage_fees, :decimal
+      field :execution_date
+      field :execution_date_time, :time
+      field :contract_note_received
+      field :contract_note_number
+      field :contract_note_numbers
+      field :ipo_placement_type
+      field :run_id
+      field :plan_id
+      field :origin
     end
   end
 end

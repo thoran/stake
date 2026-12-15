@@ -5,20 +5,28 @@ require 'bigdecimal'
 require 'time'
 
 require_relative './Client'
-require_relative './ValueObject'
+require_relative './Validations'
 
 class Stake
-  class ResponseObject < ValueObject
+  class ResponseObject
     # An epoch time this large is in milliseconds, since in seconds it would be after the year 5000.
     MILLISECONDS_FROM = 10**11
 
     class << self
-      def attribute(name, type = nil)
-        super(name, type: type, key: camel_case(name))
+      include Validations
+
+      def field(name, type = nil, key: camel_case(name), &block)
+        type = const_set(class_name(name), Class.new(ResponseObject, &block)) if block
+        fields[name] = {type: type, key: key}
+        attr_reader(name)
+      end
+
+      def fields
+        @fields ||= {}
       end
 
       def from(response)
-        new(raw: response, **attributes.to_h{|name, attribute| [name, converted(response[attribute[:key]], attribute[:type])]})
+        new(raw: response, **fields.to_h{|name, field| [name, converted(response[field[:key]], field[:type])]})
       end
 
       private
@@ -31,15 +39,23 @@ class Stake
         name.to_s.gsub(/_([a-z\d])/){$1.upcase}
       end
 
+      def class_name(name)
+        name.to_s.split('_').collect(&:capitalize).join
+      end
+
       def converted(value, type)
         return nil if value.nil? || value == ''
         case type
         when :decimal; BigDecimal(value.to_s)
         when :integer; Integer(value)
         when :time; time(value)
-        when Class; type.from(value)
+        when Class; nested(value, type)
         else value
         end
+      end
+
+      def nested(value, type)
+        value.is_a?(Array) ? value.collect{|element| type.from(element)} : type.from(value)
       end
 
       def time(value)
@@ -53,8 +69,10 @@ class Stake
     private
 
     def initialize(raw: nil, **values)
+      unknown = values.keys - self.class.fields.keys
+      raise ArgumentError, "#{self.class} has no #{unknown.join(', ')}." unless unknown.empty?
       @raw = raw
-      super(**values)
+      values.each{|name, value| instance_variable_set("@#{name}", value)}
     end
   end
 end

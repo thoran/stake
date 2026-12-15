@@ -12,55 +12,55 @@ class Stake
         end
       end
 
-      attribute :id
-      attribute :broker
-      attribute :broker_order_id
-      attribute :broker_order_version_id
-      attribute :broker_instruction_id
-      attribute :broker_instruction_version_id
-      attribute :user_id
-      attribute :instrument_id
-      attribute :instrument_code
-      attribute :side
-      attribute :limit_price, :decimal
-      attribute :trigger_price, :decimal
-      attribute :trailing_percentage, :decimal
-      attribute :validity
-      attribute :validity_date
-      attribute :type
-      attribute :placed_timestamp, :time
-      attribute :completed_timestamp, :time
-      attribute :expires_at, :time
-      attribute :expected_cancellation_date
-      attribute :last_filled_at, :time
-      attribute :order_status
-      attribute :order_completion_type
-      attribute :filled_units, :integer
-      attribute :average_price, :decimal
-      attribute :units_remaining, :integer
-      attribute :units_requested, :integer
-      attribute :estimated_brokerage, :decimal
-      attribute :estimated_exchange_fees, :decimal
-      attribute :cancellation_event_sent
-      attribute :brokerage_discount, :decimal
-      attribute :pending_brokerage, :decimal
-      attribute :charged_brokerage, :decimal
-      attribute :fc_placement_attempts
-      attribute :allow_awaiting_trigger
-      attribute :cancellation_reason
-      attribute :cancellation_detail
-      attribute :amount_cash, :decimal
-      attribute :scheduled_for
-      attribute :run_id
-      attribute :plan_id
-      attribute :origin
-      attribute :current_execution_price, :decimal
-      attribute :contract_note
-      attribute :anchor_price, :decimal
-      attribute :terminal
-      attribute :fin_clear_identifier
-      attribute :one_time_market_order
-      attribute :stake_managed
+      field :id
+      field :broker
+      field :broker_order_id
+      field :broker_order_version_id
+      field :broker_instruction_id
+      field :broker_instruction_version_id
+      field :user_id
+      field :instrument_id
+      field :instrument_code
+      field :side
+      field :limit_price, :decimal
+      field :trigger_price, :decimal
+      field :trailing_percentage, :decimal
+      field :validity
+      field :validity_date
+      field :type
+      field :placed_timestamp, :time
+      field :completed_timestamp, :time
+      field :expires_at, :time
+      field :expected_cancellation_date
+      field :last_filled_at, :time
+      field :order_status
+      field :order_completion_type
+      field :filled_units, :integer
+      field :average_price, :decimal
+      field :units_remaining, :integer
+      field :units_requested, :integer
+      field :estimated_brokerage, :decimal
+      field :estimated_exchange_fees, :decimal
+      field :cancellation_event_sent
+      field :brokerage_discount, :decimal
+      field :pending_brokerage, :decimal
+      field :charged_brokerage, :decimal
+      field :fc_placement_attempts
+      field :allow_awaiting_trigger
+      field :cancellation_reason
+      field :cancellation_detail
+      field :amount_cash, :decimal
+      field :scheduled_for
+      field :run_id
+      field :plan_id
+      field :origin
+      field :current_execution_price, :decimal
+      field :contract_note
+      field :anchor_price, :decimal
+      field :terminal
+      field :fin_clear_identifier
+      field :one_time_market_order
+      field :stake_managed
     end
   end
 end

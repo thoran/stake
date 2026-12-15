@@ -18,23 +18,23 @@ class Stake
         end
       end
 
-      attribute :market_status
-      attribute :last_traded_exchange
-      attribute :symbol
-      attribute :last_traded_timestamp, :time
-      attribute :last_trade, :decimal
-      attribute :bid, :decimal
-      attribute :ask, :decimal
-      attribute :prior_close, :decimal
-      attribute :open, :decimal
-      attribute :high, :decimal
-      attribute :low, :decimal
-      attribute :points_change, :decimal
-      attribute :percentage_change, :decimal
-      attribute :out_of_market_price, :decimal
-      attribute :out_of_market_quantity, :integer
-      attribute :out_of_market_surplus, :integer
-      attribute :volume, :integer
+      field :market_status
+      field :last_traded_exchange
+      field :symbol
+      field :last_traded_timestamp, :time
+      field :last_trade, :decimal
+      field :bid, :decimal
+      field :ask, :decimal
+      field :prior_close, :decimal
+      field :open, :decimal
+      field :high, :decimal
+      field :low, :decimal
+      field :points_change, :decimal
+      field :percentage_change, :decimal
+      field :out_of_market_price, :decimal
+      field :out_of_market_quantity, :integer
+      field :out_of_market_surplus, :integer
+      field :volume, :integer
     end
   end
 end
