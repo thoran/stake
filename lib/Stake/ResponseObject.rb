@@ -5,6 +5,7 @@ require 'bigdecimal'
 require 'time'
 
 require_relative './Client'
+require_relative './Validations'
 require_relative './ValueObject'
 
 class Stake
@@ -13,8 +14,10 @@ class Stake
     MILLISECONDS_FROM = 10**11
 
     class << self
-      def attribute(name, type = nil)
-        super(name, type: type, key: camel_case(name))
+      include Validations
+
+      def attribute(name, type = nil, key: camel_case(name))
+        super(name, type: type, key: key)
       end
 
       def from(response)
@@ -37,9 +40,13 @@ class Stake
         when :decimal; BigDecimal(value.to_s)
         when :integer; Integer(value)
         when :time; time(value)
-        when Class; type.from(value)
+        when Class; nested(value, type)
         else value
         end
+      end
+
+      def nested(value, type)
+        value.is_a?(Array) ? value.collect{|element| type.from(element)} : type.from(value)
       end
 
       def time(value)
